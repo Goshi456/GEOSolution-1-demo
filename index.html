@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Geo Solutions - Smart Waterproofing Management System</title>
+  <!-- This line loads the design from style.css -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- The page has two parts: a menu on the left, and the content on the right. -->
+<div class="layout">
+
+  <!-- ===== MENU (left side) ===== -->
+  <aside class="sidebar">
+    <div class="logo">
+      <h1>💧 Geo Solutions</h1>
+      <p>Smart Waterproofing<br>Management System</p>
+    </div>
+
+    <!-- Each button shows one page. The showPage() function is in script.js. -->
+    <nav>
+      <button class="active" onclick="showPage('dashboard', this)">📊 Dashboard</button>
+      <button onclick="showPage('customers', this)">👥 Customers</button>
+      <button onclick="showPage('projects', this)">🏗️ Projects</button>
+      <button onclick="showPage('quotations', this)">🧾 Quotations</button>
+      <button onclick="showPage('inventory', this)">📦 Inventory</button>
+      <button onclick="showPage('employees', this)">👷 Employees</button>
+      <button onclick="showPage('expenses', this)">💰 Expenses &amp; Profit</button>
+      <button onclick="showPage('warranties', this)">🛡️ Warranties</button>
+    </nav>
+
+    <button class="reset-btn" onclick="resetData()">↺ Reset sample data</button>
+    <p class="hint">Sample data is saved in your browser (localStorage). Reset brings the original sample data back.</p>
+  </aside>
+
+  <!-- ===== CONTENT (right side) ===== -->
+  <main class="main">
+
+    <!-- ===== 1. DASHBOARD ===== -->
+    <section id="dashboard" class="page active">
+      <h2>Admin Dashboard</h2>
+      <p class="subtitle">Overview of customers, projects, stock and profit — all in one place.</p>
+
+      <!-- The four number boxes at the top -->
+      <div class="cards">
+        <div class="card">
+          <h3>Total Customers</h3>
+          <div class="big" id="statCustomers">0</div>
+          <div class="small">Registered customers</div>
+        </div>
+        <div class="card">
+          <h3>Active Projects</h3>
+          <div class="big" id="statProjects">0</div>
+          <div class="small">Ongoing waterproofing work</div>
+        </div>
+        <div class="card warning">
+          <h3>Low Stock Items</h3>
+          <div class="big" id="statLowStock">0</div>
+          <div class="small">Materials to reorder</div>
+        </div>
+        <div class="card">
+          <h3>Total Profit</h3>
+          <div class="big" id="statProfit">Rs 0</div>
+          <div class="small">Payments minus expenses</div>
+        </div>
+      </div>
+
+      <div class="box">
+        <h3>⚠️ Low Stock Alerts</h3>
+        <div id="lowStockAlerts"></div>
+      </div>
+
+      <div class="box">
+        <h3>🛡️ Warranties Expiring Soon</h3>
+        <div id="expiringWarranties"></div>
+      </div>
+
+      <div class="box">
+        <h3>Recent Projects</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Project</th><th>Customer</th><th>Site</th><th>Status</th><th>Progress</th></tr>
+            </thead>
+            <tbody id="recentProjects"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 2. CUSTOMERS ===== -->
+    <section id="customers" class="page">
+      <h2>Customers</h2>
+      <p class="subtitle">Register customers, keep their contact details, and see their service requests.</p>
+
+      <div class="box">
+        <h3>Add New Customer</h3>
+        <form id="customerForm">
+          <div>
+            <label>Full Name</label>
+            <input type="text" id="custName" placeholder="e.g. Ahmed Raza" required>
+          </div>
+          <div>
+            <label>Phone</label>
+            <input type="text" id="custPhone" placeholder="e.g. 0300-1234567" required>
+          </div>
+          <div>
+            <label>Email</label>
+            <input type="email" id="custEmail" placeholder="e.g. ahmed@example.com">
+          </div>
+          <div>
+            <label>Address</label>
+            <input type="text" id="custAddress" placeholder="House / street / area">
+          </div>
+          <div class="full">
+            <label>Service Request</label>
+            <input type="text" id="custRequest" placeholder="e.g. Roof waterproofing">
+          </div>
+          <div class="full">
+            <button class="btn" type="submit">Add Customer</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="box">
+        <h3>Customer List</h3>
+        <div class="search-row">
+          <input type="text" id="customerSearch" placeholder="Search by name, phone or service..." oninput="renderCustomers()">
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Name</th><th>Phone</th><th>Email</th><th>Address</th><th>Service Request</th><th></th></tr>
+            </thead>
+            <tbody id="customerTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 3. PROJECTS ===== -->
+    <section id="projects" class="page">
+      <h2>Projects</h2>
+      <p class="subtitle">Create projects, assign workers, manage site details and track progress.</p>
+
+      <div class="box">
+        <h3>Add New Project</h3>
+        <form id="projectForm">
+          <div>
+            <label>Project Title</label>
+            <input type="text" id="projTitle" placeholder="e.g. Roof Waterproofing - Gulberg" required>
+          </div>
+          <div>
+            <label>Customer</label>
+            <select id="projCustomer" required></select>
+          </div>
+          <div>
+            <label>Site Address</label>
+            <input type="text" id="projSite" placeholder="Site location" required>
+          </div>
+          <div>
+            <label>Assigned Worker</label>
+            <select id="projWorker"></select>
+          </div>
+          <div>
+            <label>Status</label>
+            <select id="projStatus">
+              <option>Not Started</option>
+              <option selected>In Progress</option>
+              <option>Completed</option>
+              <option>On Hold</option>
+            </select>
+          </div>
+          <div>
+            <label>Progress (%)</label>
+            <input type="number" id="projProgress" min="0" max="100" value="0">
+          </div>
+          <div class="full">
+            <label>Site Notes / Photos Note</label>
+            <input type="text" id="projNotes" placeholder="e.g. Photos saved in site folder; cracks on north wall">
+          </div>
+          <div class="full">
+            <button class="btn" type="submit">Add Project</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="box">
+        <h3>Project List</h3>
+        <div class="search-row">
+          <select id="projectFilter" onchange="renderProjects()">
+            <option value="All">All statuses</option>
+            <option>Not Started</option>
+            <option>In Progress</option>
+            <option>Completed</option>
+            <option>On Hold</option>
+          </select>
+          <input type="text" id="projectSearch" placeholder="Search by title or site..." oninput="renderProjects()">
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Project</th><th>Customer</th><th>Site</th><th>Worker</th><th>Status</th><th>Progress</th><th></th></tr>
+            </thead>
+            <tbody id="projectTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 4. QUOTATIONS ===== -->
+    <section id="quotations" class="page">
+      <h2>Quotations</h2>
+      <p class="subtitle">Generate a quotation from project area, material rate and labour cost.</p>
+
+      <div class="box">
+        <h3>Quotation Calculator</h3>
+        <p style="color:#5a6b7a; margin-bottom:12px;">Formula: <strong>Total = (Area × Material Rate) + Labour Cost</strong></p>
+        <form id="quotationForm">
+          <div>
+            <label>Customer</label>
+            <select id="quoteCustomer" required></select>
+          </div>
+          <div>
+            <label>Project</label>
+            <select id="quoteProject" required></select>
+          </div>
+          <div>
+            <label>Area (sq. ft.)</label>
+            <input type="number" id="quoteArea" min="1" placeholder="e.g. 1200" required>
+          </div>
+          <div>
+            <label>Material</label>
+            <select id="quoteMaterial"></select>
+          </div>
+          <div>
+            <label>Labour Cost (Rs)</label>
+            <input type="number" id="quoteLabour" min="0" placeholder="e.g. 25000" required>
+          </div>
+          <div>
+            <label>&nbsp;</label>
+            <button class="btn btn-blue" type="button" onclick="calculateQuotation()">Calculate Total</button>
+          </div>
+          <div class="full">
+            <div class="result" id="quoteResult">Enter area and labour cost, then press “Calculate Total”.</div>
+          </div>
+          <div class="full">
+            <button class="btn" type="submit">Save Quotation</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="box">
+        <h3>Saved Quotations</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Customer</th><th>Project</th><th>Area</th><th>Material</th><th>Material Cost</th><th>Labour</th><th>Total</th><th>Status</th><th></th></tr>
+            </thead>
+            <tbody id="quotationTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 5. INVENTORY ===== -->
+    <section id="inventory" class="page">
+      <h2>Inventory</h2>
+      <p class="subtitle">Manage waterproofing chemicals, membranes, waterstoppers and other materials.</p>
+
+      <div class="box">
+        <h3>⚠️ Low Stock Alerts</h3>
+        <div id="inventoryAlerts"></div>
+      </div>
+
+      <div class="box">
+        <h3>Add Material</h3>
+        <form id="inventoryForm">
+          <div>
+            <label>Material Name</label>
+            <input type="text" id="invName" placeholder="e.g. Bitumen Membrane" required>
+          </div>
+          <div>
+            <label>Category</label>
+            <select id="invCategory">
+              <option>Chemical</option>
+              <option>Membrane</option>
+              <option>Waterstopper</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div>
+            <label>Stock Quantity</label>
+            <input type="number" id="invStock" min="0" placeholder="e.g. 40" required>
+          </div>
+          <div>
+            <label>Minimum Stock (alert below this)</label>
+            <input type="number" id="invMin" min="0" placeholder="e.g. 10" required>
+          </div>
+          <div>
+            <label>Unit</label>
+            <input type="text" id="invUnit" placeholder="e.g. rolls / litres / kg">
+          </div>
+          <div>
+            <label>Rate per Unit (Rs)</label>
+            <input type="number" id="invRate" min="0" placeholder="e.g. 350">
+          </div>
+          <div class="full">
+            <button class="btn" type="submit">Add Material</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="box">
+        <h3>Stock List</h3>
+        <div class="search-row">
+          <input type="text" id="inventorySearch" placeholder="Search material..." oninput="renderInventory()">
+          <select id="inventoryFilter" onchange="renderInventory()">
+            <option value="All">All categories</option>
+            <option>Chemical</option>
+            <option>Membrane</option>
+            <option>Waterstopper</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Material</th><th>Category</th><th>Stock</th><th>Min Stock</th><th>Unit</th><th>Rate</th><th>Status</th><th></th></tr>
+            </thead>
+            <tbody id="inventoryTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 6. EMPLOYEES ===== -->
+    <section id="employees" class="page">
+      <h2>Employees</h2>
+      <p class="subtitle">Keep employee records, attendance and assigned tasks.</p>
+
+      <div class="box">
+        <h3>Add Employee</h3>
+        <form id="employeeForm">
+          <div>
+            <label>Full Name</label>
+            <input type="text" id="empName" placeholder="e.g. Bilal Hussain" required>
+          </div>
+          <div>
+            <label>Role</label>
+            <select id="empRole">
+              <option>Site Supervisor</option>
+              <option>Waterproofing Worker</option>
+              <option>Helper</option>
+              <option>Store Keeper</option>
+              <option>Office Staff</option>
+            </select>
+          </div>
+          <div>
+            <label>Phone</label>
+            <input type="text" id="empPhone" placeholder="e.g. 0321-7654321" required>
+          </div>
+          <div>
+            <label>Monthly Salary (Rs)</label>
+            <input type="number" id="empSalary" min="0" placeholder="e.g. 45000">
+          </div>
+          <div>
+            <label>Assigned Task</label>
+            <input type="text" id="empTask" placeholder="e.g. Roof coating - Gulberg site">
+          </div>
+          <div>
+            <label>Attendance Today</label>
+            <select id="empAttendance">
+              <option>Present</option>
+              <option>Absent</option>
+              <option>On Leave</option>
+            </select>
+          </div>
+          <div class="full">
+            <button class="btn" type="submit">Add Employee</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="box">
+        <h3>Employee List</h3>
+        <div class="search-row">
+          <input type="text" id="employeeSearch" placeholder="Search by name or task..." oninput="renderEmployees()">
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Name</th><th>Role</th><th>Phone</th><th>Salary</th><th>Assigned Task</th><th>Attendance</th><th></th></tr>
+            </thead>
+            <tbody id="employeeTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 7. EXPENSES & PROFIT ===== -->
+    <section id="expenses" class="page">
+      <h2>Expenses &amp; Profit</h2>
+      <p class="subtitle">Track project expenses and customer payments. Profit = Payments − Expenses.</p>
+
+      <div class="box">
+        <h3>Add Expense</h3>
+        <form id="expenseForm">
+          <div>
+            <label>Project</label>
+            <select id="expProject" required></select>
+          </div>
+          <div>
+            <label>Expense Type</label>
+            <select id="expType">
+              <option>Material Cost</option>
+              <option>Labour Cost</option>
+              <option>Transport</option>
+              <option>Tools / Equipment</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div>
+            <label>Amount (Rs)</label>
+            <input type="number" id="expAmount" min="1" placeholder="e.g. 15000" required>
+          </div>
+          <div>
+            <label>Date</label>
+            <input type="date" id="expDate" required>
+          </div>
+          <div class="full">
+            <label>Note</label>
+            <input type="text" id="expNote" placeholder="e.g. 10 rolls membrane purchased">
+          </div>
+          <div class="full">
+            <button class="btn" type="submit">Add Expense</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="box">
+        <h3>Add Payment Received</h3>
+        <form id="paymentForm">
+          <div>
+            <label>Project</label>
+            <select id="payProject" required></select>
+          </div>
+          <div>
+            <label>Amount Received (Rs)</label>
+            <input type="number" id="payAmount" min="1" placeholder="e.g. 100000" required>
+          </div>
+          <div>
+            <label>Date</label>
+            <input type="date" id="payDate" required>
+          </div>
+          <div>
+            <label>Note</label>
+            <input type="text" id="payNote" placeholder="e.g. Advance payment">
+          </div>
+          <div class="full">
+            <button class="btn btn-blue" type="submit">Add Payment</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="box">
+        <h3>Profit Per Project</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Project</th><th>Total Expenses</th><th>Total Payments</th><th>Profit</th></tr>
+            </thead>
+            <tbody id="profitTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="box">
+        <h3>Expense List</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Project</th><th>Type</th><th>Amount</th><th>Date</th><th>Note</th><th></th></tr>
+            </thead>
+            <tbody id="expenseTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 8. WARRANTIES ===== -->
+    <section id="warranties" class="page">
+      <h2>Warranties</h2>
+      <p class="subtitle">Generate warranty records, track expiry dates and keep service history.</p>
+
+      <div class="box">
+        <h3>Add Warranty</h3>
+        <form id="warrantyForm">
+          <div>
+            <label>Project</label>
+            <select id="warProject" required></select>
+          </div>
+          <div>
+            <label>Customer</label>
+            <select id="warCustomer" required></select>
+          </div>
+          <div>
+            <label>Warranty Type</label>
+            <select id="warType">
+              <option>Roof Waterproofing</option>
+              <option>Basement Waterproofing</option>
+              <option>Bathroom / Kitchen</option>
+              <option>Water Tank</option>
+              <option>Full Building</option>
+            </select>
+          </div>
+          <div>
+            <label>Start Date</label>
+            <input type="date" id="warStart" required>
+          </div>
+          <div>
+            <label>Duration (years)</label>
+            <input type="number" id="warYears" min="1" max="10" value="5">
+          </div>
+          <div>
+            <label>Service History / Notes</label>
+            <input type="text" id="warNotes" placeholder="e.g. Free inspection after 1 year">
+          </div>
+          <div class="full">
+            <button class="btn" type="submit">Add Warranty</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="box">
+        <h3>Warranty List</h3>
+        <p style="color:#5a6b7a; margin-bottom:12px;">Red = expired. Orange = expiring within 90 days. Green = active.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Project</th><th>Customer</th><th>Type</th><th>Start Date</th><th>Expiry Date</th><th>Status</th><th>Notes</th><th></th></tr>
+            </thead>
+            <tbody id="warrantyTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Geo Solutions — Smart Waterproofing Management System (FYP Frontend Demo)<br>
+      Frontend only. Data is stored in your browser (localStorage). Connect to Django + MySQL later — see README.md.
+    </footer>
+
+  </main>
+</div>
+
+<!-- This line loads the code from script.js -->
+<script src="script.js"></script>
+</body>
+</html>
